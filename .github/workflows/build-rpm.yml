@@ -9,6 +9,11 @@ on:
         description: Optional upstream release tag to package (for example v3.0.31). Leave empty for the latest stable release.
         required: false
         type: string
+      force_rebuild:
+        description: Rebuild and replace an already published RPM
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -40,6 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           UPSTREAM_TAG: ${{ github.event.inputs.upstream_tag || '' }}
+          FORCE_REBUILD: ${{ github.event.inputs.force_rebuild || 'false' }}
         run: python3 scripts/resolve-upstream-release.py
 
       - name: Checkout upstream release source

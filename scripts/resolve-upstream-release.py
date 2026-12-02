@@ -15,6 +15,7 @@ UPSTREAM = "decolua/9remote"
 TOKEN = os.environ["GH_TOKEN"]
 REPOSITORY = os.environ["GITHUB_REPOSITORY"]
 REQUESTED_TAG = os.environ.get("UPSTREAM_TAG", "").strip()
+FORCE_REBUILD = os.environ.get("FORCE_REBUILD", "false").lower() == "true"
 
 
 def api_get(url: str):
@@ -86,7 +87,7 @@ if rpm_asset and rpm_asset.get("size", 0) > 0 and checksum_asset and checksum_as
     except (urllib.error.HTTPError, urllib.error.URLError, UnicodeDecodeError):
         checksum_covers_rpm = False
 has_published_package = bool(rpm_asset and checksum_covers_rpm)
-should_build = "false" if status == 200 and has_published_package else "true"
+should_build = "true" if FORCE_REBUILD or status != 200 or not has_published_package else "false"
 notes = release.get("body") or ""
 
 # GitHub Actions supports multiline outputs using a unique delimiter.

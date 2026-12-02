@@ -110,7 +110,11 @@ from pathlib import Path
 topdir = Path(sys.argv[1])
 version, maintainer, rpm_name = sys.argv[2:5]
 payload = topdir / "SOURCES" / "payload"
-paths = sorted(payload.rglob("*"), key=lambda path: str(path))
+# Shared system directories belong to Fedora's filesystem package, not this RPM.
+paths = sorted(
+    (path for path in payload.rglob("*") if path.is_symlink() or not path.is_dir()),
+    key=lambda path: str(path),
+)
 if not paths:
     raise SystemExit("Tauri RPM payload is empty")
 if any(any(char.isspace() for char in path.relative_to(payload).as_posix()) for path in paths):

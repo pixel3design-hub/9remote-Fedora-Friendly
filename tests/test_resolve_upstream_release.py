@@ -32,7 +32,7 @@ class Response:
 
 
 class ResolveReleaseTests(unittest.TestCase):
-    def run_resolver(self, existing_release, checksum_text=""):
+    def run_resolver(self, existing_release, checksum_text="", force_rebuild=False):
         upstream_release = {"tag_name": "v1.2.3", "body": "upstream notes"}
 
         def fake_urlopen(request, timeout=30):
@@ -56,6 +56,7 @@ class ResolveReleaseTests(unittest.TestCase):
                     "GH_TOKEN": "test-token",
                     "GITHUB_REPOSITORY": "owner/repo",
                     "UPSTREAM_TAG": "",
+                    "FORCE_REBUILD": str(force_rebuild).lower(),
                     "GITHUB_OUTPUT": output.name,
                 },
             ), patch("urllib.request.urlopen", side_effect=fake_urlopen), contextlib.redirect_stdout(io.StringIO()):
@@ -70,9 +71,11 @@ class ResolveReleaseTests(unittest.TestCase):
                 {"name": "SHA256SUMS", "size": 1, "browser_download_url": CHECKSUM_URL},
             ]
         }
-        output = self.run_resolver(release, f"{'a' * 64}  ./{RPM_NAME}\n")
+        checksum = f"{'a' * 64}  ./{RPM_NAME}\n"
+        output = self.run_resolver(release, checksum)
         self.assertIn("should_build=false", output)
         self.assertIn("upstream notes", output)
+        self.assertIn("should_build=true", self.run_resolver(release, checksum, force_rebuild=True))
 
     def test_missing_or_malformed_package_release_is_built(self):
         self.assertIn("should_build=true", self.run_resolver(None))

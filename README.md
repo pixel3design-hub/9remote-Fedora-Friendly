@@ -28,7 +28,8 @@ Il workflow **Build Fedora RPM** viene eseguito automaticamente ogni giorno alle
 È possibile avviarlo anche da **Actions → Build Fedora RPM → Run workflow**:
 
 - lascia `upstream_tag` vuoto per usare l'ultima release stabile;
-- oppure specifica un tag upstream, ad esempio `v3.0.31`.
+- oppure specifica un tag upstream, ad esempio `v3.0.31`;
+- seleziona `force_rebuild` per rigenerare e sostituire l'RPM già pubblicato per quella versione.
 
 Per ogni build la pipeline:
 
