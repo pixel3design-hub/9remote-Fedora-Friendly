@@ -8,7 +8,7 @@ Pacchettizzazione comunitaria di **9Remote** in formato RPM per Fedora. Il codic
 
 Nel branch `main` upstream non è presente una GitHub Action per generare RPM. Lo script `desktop/scripts/build-linux.sh` produce `.deb` e `.AppImage`, passando a Tauri `--bundles deb` oppure `--bundles deb,appimage`: non chiede mai il bundle `rpm`. Anche `desktop/scripts/collect-artifacts.sh` raccoglie solo `.deb` e `.AppImage`. Inoltre, `desktop/src-tauri/tauri.conf.json` dichiara requisiti Linux solo per Debian.
 
-La pipeline di questo repository compila il tag della release upstream in un container Fedora 45 e richiede esplicitamente il bundle RPM a Tauri. Aggiunge i requisiti Fedora (`webkit2gtk4.1` e `libayatana-appindicator-gtk3`) e ricrea l'RPM con `rpmbuild`: il backend RPM di Tauri non valorizza il campo `Packager`, quindi il passaggio aggiuntivo registra correttamente il maintainer.
+La pipeline di questo repository compila il tag della release upstream in un container Fedora 45 e richiede esplicitamente il bundle RPM a Tauri. Aggiunge i requisiti Fedora (`webkit2gtk4.1` e `libayatana-appindicator-gtk3`) e ricrea l'RPM con `rpmbuild`: il backend RPM di Tauri non valorizza il campo `Packager`, quindi il passaggio aggiuntivo registra correttamente il maintainer. Disattiva la generazione degli artefatti di aggiornamento firmati: la chiave privata di 9Remote non è disponibile e non serve per distribuire l'RPM.
 
 ## Download e installazione
 

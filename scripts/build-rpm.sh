@@ -18,8 +18,8 @@ DESKTOP_PACKAGE="$SOURCE_DIR/desktop/package.json"
 }
 mkdir -p "$OUTPUT_DIR"
 
-# Validate source version metadata, check the upstream icon files, and add Fedora
-# RPM dependencies plus the local packager identity to the temporary checkout.
+# Validate upstream metadata, add Fedora RPM requirements, and skip updater signing:
+# this community RPM is unsigned and has no access to the upstream private key.
 python3 - "$CONFIG" "$CARGO_MANIFEST" "$DESKTOP_PACKAGE" "$VERSION" "$MAINTAINER_NAME" <<'PY'
 import json
 import re
@@ -56,6 +56,7 @@ for icon in icon_paths:
 
 bundle = config.setdefault("bundle", {})
 bundle["publisher"] = maintainer
+bundle["createUpdaterArtifacts"] = False
 linux = bundle.setdefault("linux", {})
 rpm = linux.setdefault("rpm", {})
 rpm["depends"] = ["webkit2gtk4.1", "libayatana-appindicator-gtk3"]
