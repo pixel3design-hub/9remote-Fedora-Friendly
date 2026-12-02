@@ -21,10 +21,15 @@ jobs:
   build-rpm:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout packaging repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
+      - name: Checkout packaging repository (SHA-256)
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          git clone --no-tags --single-branch --branch "$REF_NAME" \
+            "https://github.com/$REPOSITORY.git" "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" checkout --detach "$WORKFLOW_SHA"
 
       - name: Test upstream release resolver
         run: python3 -m unittest discover -s tests
