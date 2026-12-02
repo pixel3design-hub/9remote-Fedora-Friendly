@@ -104,12 +104,20 @@ mkdir -p "$payload" "$topdir/BUILD" "$topdir/BUILDROOT" "$topdir/RPMS" \
 cp -a "$payload/." "$topdir/SOURCES/payload/"
 
 python3 - "$topdir" "$VERSION" "$MAINTAINER_NAME" "$rpm_name" <<'PY'
+import re
 import sys
 from pathlib import Path
 
 topdir = Path(sys.argv[1])
 version, maintainer, rpm_name = sys.argv[2:5]
 payload = topdir / "SOURCES" / "payload"
+desktop_file = payload / "usr/share/applications/9Remote.desktop"
+desktop, count = re.subn(
+    r"(?m)^Categories=.*$", "Categories=Development;", desktop_file.read_text()
+)
+if count != 1:
+    raise SystemExit(f"Expected one Categories entry in {desktop_file}")
+desktop_file.write_text(desktop)
 # Shared system directories belong to Fedora's filesystem package, not this RPM.
 paths = sorted(
     (path for path in payload.rglob("*") if path.is_symlink() or not path.is_dir()),
